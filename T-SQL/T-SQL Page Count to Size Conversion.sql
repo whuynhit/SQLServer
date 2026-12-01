@@ -5,5 +5,5 @@ SELECT
 	CAST(SUM(@Page_Count * 8192) AS DECIMAL(18,2)) AS TotalSize_Bytes,
 	CAST(SUM(@Page_Count * 8.0) AS DECIMAL(18,2)) AS TotalSize_KB,
 	CAST(SUM(@Page_Count * 8.0 / 1024) AS DECIMAL(18,2)) AS TotalSize_MB,
-	CAST(SUM(@Page_Count * 8.0 / 1024/1024) AS DECIMAL(18,2)) AS TotalSize_GB,
-	CAST(SUM(@Page_Count * 8.0 / 1024/1024/1024) AS DECIMAL(18,2)) AS TotalSize_TB;
+	CAST(SUM(@Page_Count * 8.0 / 1024 / 1024) AS DECIMAL(18,2)) AS TotalSize_GB,
+	CAST(SUM(@Page_Count * 8.0 / 1024 / 1024 / 1024) AS DECIMAL(18,2)) AS TotalSize_TB;
