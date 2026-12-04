@@ -8,6 +8,8 @@
 -- RESTORE VERIFYONLY
 DECLARE @backup_dir NVARCHAR(256) = '\\<Server>\<Network Shared Folder>\<Folder>';
 DECLARE @s3_bucket_name NVARCHAR(256) = '<s3_bucket_name>';
+DECLARE @max_transfer_size INT = 4194304;
+DECLARE @buffer_count INT = 256;
 SELECT
 	db.name AS [Database Name],
 	SUM(mf.size) AS [Database Page Count],
@@ -40,8 +42,8 @@ SELECT
 			CONCAT( CHAR(9),'COMPRESSION,'),
 			CONCAT( CHAR(9),'CHECKSUM,'),
 			CONCAT( CHAR(9),'STATS = 10,'),
-			CONCAT( CHAR(9),'MAXTRANSFERSIZE = 4194304,'),
-			CONCAT( CHAR(9),'BUFFERCOUNT = 256;')
+			CONCAT( CHAR(9),'MAXTRANSFERSIZE = ', @max_transfer_size,','),
+			CONCAT( CHAR(9),'BUFFERCOUNT = ', @buffer_count, ';')
 			)
 		WHEN (SUM(mf.size) >= 6553600) -- 50 GB
 		THEN
@@ -58,8 +60,8 @@ SELECT
 			CONCAT( CHAR(9),'COMPRESSION,'),
 			CONCAT( CHAR(9),'CHECKSUM,'),
 			CONCAT( CHAR(9),'STATS = 10,'),
-			CONCAT( CHAR(9),'MAXTRANSFERSIZE = 4194304,'),
-			CONCAT( CHAR(9),'BUFFERCOUNT = 256;')
+			CONCAT( CHAR(9),'MAXTRANSFERSIZE = ', @max_transfer_size,','),
+			CONCAT( CHAR(9),'BUFFERCOUNT = ', @buffer_count, ';')
 			)
 		ELSE
 			CONCAT_WS(
@@ -71,8 +73,8 @@ SELECT
 			CONCAT( CHAR(9),'COMPRESSION,'),
 			CONCAT( CHAR(9),'CHECKSUM,'),
 			CONCAT( CHAR(9),'STATS = 10,'),
-			CONCAT( CHAR(9),'MAXTRANSFERSIZE = 4194304,'),
-			CONCAT( CHAR(9),'BUFFERCOUNT = 256;')
+			CONCAT( CHAR(9),'MAXTRANSFERSIZE = ', @max_transfer_size,','),
+			CONCAT( CHAR(9),'BUFFERCOUNT = ', @buffer_count, ';')
 			)
 	END AS [BACKUP DATABASE Commands],
 	CASE
@@ -93,8 +95,8 @@ SELECT
 			'WITH',
 			CONCAT( CHAR(9),'CHECKSUM,'),
 			CONCAT( CHAR(9),'STATS = 10,'),
-			CONCAT( CHAR(9),'MAXTRANSFERSIZE = 4194304,'),
-			CONCAT( CHAR(9),'BUFFERCOUNT = 256;')
+			CONCAT( CHAR(9),'MAXTRANSFERSIZE = ', @max_transfer_size,','),
+			CONCAT( CHAR(9),'BUFFERCOUNT = ', @buffer_count, ';')
 			)
 		WHEN (SUM(mf.size) >= 6553600) -- 50 GB
 		THEN
@@ -109,8 +111,8 @@ SELECT
 			'WITH',
 			CONCAT( CHAR(9),'CHECKSUM,'),
 			CONCAT( CHAR(9),'STATS = 10,'),
-			CONCAT( CHAR(9),'MAXTRANSFERSIZE = 4194304,'),
-			CONCAT( CHAR(9),'BUFFERCOUNT = 256;')
+			CONCAT( CHAR(9),'MAXTRANSFERSIZE = ', @max_transfer_size,','),
+			CONCAT( CHAR(9),'BUFFERCOUNT = ', @buffer_count, ';')
 			)
 		ELSE
 			CONCAT_WS(
@@ -120,8 +122,8 @@ SELECT
 			'WITH',
 			CONCAT( CHAR(9),'CHECKSUM,'),
 			CONCAT( CHAR(9),'STATS = 10,'),
-			CONCAT( CHAR(9),'MAXTRANSFERSIZE = 4194304,'),
-			CONCAT( CHAR(9),'BUFFERCOUNT = 256;')
+			CONCAT( CHAR(9),'MAXTRANSFERSIZE = ', @max_transfer_size,','),
+			CONCAT( CHAR(9),'BUFFERCOUNT = ', @buffer_count, ';')
 			)
 	END AS [RESTORE DATABASE Commands],
 	CASE
@@ -131,18 +133,18 @@ SELECT
 			CHAR(13) + CHAR(10),
 			'exec msdb.dbo.rds_restore_database',
 			CONCAT('@restore_db_name = ''', db.name, ''','),
-			CONCAT('@s3_arn_to_restore_from = ''arn:aws:s3:::', @s3_bucket_name,'/', db.name, '_db_backup*'''),
-			'@max_transfer_size = 4194304',
-			'@buffer_count = 256;'
+			CONCAT('@s3_arn_to_restore_from = ''arn:aws:s3:::', @s3_bucket_name,'/', db.name, '_db_backup*'','),
+			CONCAT('@max_transfer_size = ', @max_transfer_size, ','),
+			CONCAT('@buffer_count = ', @buffer_count, ';')
 			)
 		ELSE
 			CONCAT_WS(
 			CHAR(13) + CHAR(10),
 			'exec msdb.dbo.rds_restore_database',
 			CONCAT('@restore_db_name = ''', db.name, ''','),
-			CONCAT('@s3_arn_to_restore_from = ''arn:aws:s3:::', @s3_bucket_name,'/', db.name, '_db_backup.bak'''),
-			'@max_transfer_size = 4194304',
-			'@buffer_count = 256;'
+			CONCAT('@s3_arn_to_restore_from = ''arn:aws:s3:::', @s3_bucket_name,'/', db.name, '_db_backup.bak'','),
+			CONCAT('@max_transfer_size = ', @max_transfer_size, ','),
+			CONCAT('@buffer_count = ', @buffer_count, ';')
 			)
 	END AS [RESTORE RDS DATABASE from S3 Commands],
 	CASE
