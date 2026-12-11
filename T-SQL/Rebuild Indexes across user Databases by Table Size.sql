@@ -1,4 +1,4 @@
--- Rebuild Indexes of all User Tables of all User Databases
+-- Rebuild Indexes of all User Tables of all User Databases by Table Size
 DECLARE @DatabaseName NVARCHAR(255)
 DECLARE @SQL NVARCHAR(MAX)
 
