@@ -10,7 +10,7 @@ SELECT
 	END AS [Database Size]
 FROM sys.databases db
 JOIN sys.master_files mf ON db.database_id = mf.database_id
-WHERE db.database_id > 4
+WHERE db.database_id > 4 AND db.name != 'rdsadmin'
 GROUP BY db.name
 ORDER BY [Database Page Count];
 
