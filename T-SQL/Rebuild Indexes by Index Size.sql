@@ -2,7 +2,7 @@
 DECLARE @sql NVARCHAR(MAX) = N'';
 
 SELECT
-@sql += CONCAT('ALTER INDEX ', '[', i.name,']', ' ON ','[', s.name,']', '.', '[',t.name, ']', ' REBUILD',';') AS [REBUILD INDEX]
+@sql += CONCAT('ALTER INDEX ', '[', i.name,']', ' ON ','[', s.name,']', '.', '[',t.name, ']', ' REBUILD',';')
 FROM sys.indexes i
 INNER JOIN sys.tables t 
 ON i.object_id = t.object_id
